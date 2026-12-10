@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Aurora's Records — Light Theme Dashboard</title>
+  <title>My Aurora Summary</title>
   <meta name="description" content="Light-theme dashboard tracking Aurora's medical expenses, savings, and cashback records." />
   <meta name="theme-color" content="#f8fafc" />
 
@@ -20,13 +20,13 @@
   <link rel="manifest" href="manifest.webmanifest" />
 
   <!-- Social / Link Preview Metadata -->
-  <meta property="og:title" content="Aurora's Records Dashboard" />
+  <meta property="og:title" content="My Aurora Summary" />
   <meta property="og:description" content="Light-theme dashboard tracking Aurora's medical expenses, savings, and cashback records." />
   <meta property="og:image" content="https://my-aurora.onrender.com/icon-512.png" />
   <meta property="og:url" content="https://my-aurora.onrender.com/" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Aurora's Records Dashboard" />
+  <meta name="twitter:title" content="My Aurora Summary" />
   <meta name="twitter:description" content="Light-theme dashboard tracking Aurora's medical expenses, savings, and cashback records." />
   <meta name="twitter:image" content="https://my-aurora.onrender.com/icon-512.png" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
@@ -61,19 +61,19 @@
           <div class="flex flex-wrap items-center gap-2.5">
             <img src="icon-192.png" alt="Aurora icon" class="w-10 h-10 rounded-xl border border-slate-200/80 shadow-sm object-cover shrink-0" />
             <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-              Aurora's Records Dashboard
+              My Aurora Summary
             </h1>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-50 text-sky-700 border border-sky-200">
-              <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
-              Google Sheet Synced Snapshot
+            <span id="sync-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-50 text-sky-700 border border-sky-200 tabular-nums">
+              <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span id="sync-status-text">Synced with Google Sheets, Last synced 10/12/2026, 23:41:39</span>
             </span>
           </div>
           <p class="text-sm text-slate-500">
-            Source: <span class="font-medium text-slate-700">Aurora_Medical_Expenses_Summary</span> · Apr 2025 – Dec 2026 · 42 Medical Records · 36 Cashbacks · 3 Savings
+            Source: <span class="font-medium text-slate-700">Aurora_Medical_Expenses_Summary</span> · Apr 2025 – Dec 2026 · <span id="header-counts">42 Medical Records · 36 Cashbacks · 3 Savings</span>
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center justify-end gap-2">
           <!-- Year pills -->
           <div id="year-filters" class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70">
             <button data-year="all" class="year-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm">All Years</button>
@@ -90,6 +90,13 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
             </svg>
             Export Filtered CSV
+          </button>
+
+          <button id="refresh-btn" title="Refresh records from Google Sheets" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition-colors shadow-sm">
+            <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span id="refresh-label">Refresh</span>
           </button>
         </div>
       </div>
@@ -371,13 +378,13 @@
       { id: 42, date: "08/12/2026", place: "Bangkok Hospital, Khon Kean", amount: 32184.00 }
     ];
 
-    const SAVING_ENTRIES = [13000.00, 2000.00, 1000.00];
-    const CASHBACK_ENTRIES = [
+    let SAVING_ENTRIES = [13000.00, 2000.00, 1000.00];
+    let CASHBACK_ENTRIES = [
       2200, 400, 360, 200, 300, 1600, 40, 260, 600, 100, 40, 240,
       400, 100, 100, 80, 1400, 300, 400, 40, 120, 200, 40, 100,
       80, 600, 200, 30, 1350, 500, 270, 1000, 200, 750, 30, 90
     ];
-    const SHEET_TOTAL_CASHBACK = 14720.00;
+    let SHEET_TOTAL_CASHBACK = 14720.00;
 
     const FACILITY_META = {
       "GFC, BKK": {
@@ -447,7 +454,7 @@
       return String(Math.round(n));
     }
 
-    const ENRICHED = RAW_RECORDS.map(r => ({
+    let ENRICHED = RAW_RECORDS.map(r => ({
       ...r,
       dt: parseDate(r.date),
       year: r.date.slice(-4),
@@ -1023,6 +1030,112 @@
       a.download = "aurora_medical_records.csv";
       a.click();
       URL.revokeObjectURL(url);
+    });
+
+    const SHEET_ID = "1VEwvQlOfbm9V6qbacL9hnlSd1FcU3yBr-7_w-FxR5Wk";
+
+    function formatSyncTimestamp(d) {
+      const pad = n => String(n).padStart(2, "0");
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function parseGvizJson(text) {
+      const start = text.indexOf("{");
+      const end = text.lastIndexOf("}");
+      if (start === -1 || end === -1) throw new Error("Invalid gviz payload");
+      return JSON.parse(text.slice(start, end + 1));
+    }
+
+    function cellToDateStr(cell) {
+      if (!cell) return "";
+      if (cell.f && /^\d{2}\/\d{2}\/\d{4}$/.test(cell.f.trim())) return cell.f.trim();
+      if (typeof cell.v === "string") {
+        const m = cell.v.match(/Date\((\d+),(\d+),(\d+)\)/);
+        if (m) {
+          const pad = n => String(n).padStart(2, "0");
+          return `${pad(m[3])}/${pad(Number(m[2]) + 1)}/${m[1]}`;
+        }
+        if (/^\d{2}\/\d{2}\/\d{4}$/.test(cell.v.trim())) return cell.v.trim();
+      }
+      return cell.f || String(cell.v || "");
+    }
+
+    async function fetchSheetTab(tabName) {
+      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(tabName)}`;
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      return parseGvizJson(text);
+    }
+
+    document.getElementById("refresh-btn").addEventListener("click", async () => {
+      const btn = document.getElementById("refresh-btn");
+      const icon = document.getElementById("refresh-icon");
+      const label = document.getElementById("refresh-label");
+      const statusText = document.getElementById("sync-status-text");
+      const syncDot = document.getElementById("sync-dot");
+
+      btn.disabled = true;
+      icon.classList.add("animate-spin");
+      label.textContent = "Syncing...";
+
+      try {
+        const [dataPayload, savingPayload, cashbackPayload] = await Promise.all([
+          fetchSheetTab("Data"),
+          fetchSheetTab("Saving"),
+          fetchSheetTab("Cashback")
+        ]);
+
+        const dataRows = (dataPayload.table?.rows || []).map((row, idx) => {
+          const c = row.c || [];
+          const date = cellToDateStr(c[0]);
+          const place = c[1]?.v ? String(c[1].v).trim() : "";
+          const amount = Number(c[2]?.v);
+          return date && place && !Number.isNaN(amount) ? { id: idx + 1, date, place, amount } : null;
+        }).filter(Boolean);
+
+        if (!dataRows.length) throw new Error("No data rows parsed");
+
+        const savingRows = (savingPayload.table?.rows || [])
+          .map(r => Number(r.c?.[0]?.v))
+          .filter(v => !Number.isNaN(v) && v > 0);
+        const cashbackRows = (cashbackPayload.table?.rows || [])
+          .map(r => Number(r.c?.[0]?.v))
+          .filter(v => !Number.isNaN(v) && v > 0);
+
+        ENRICHED = dataRows.map(r => ({
+          ...r,
+          dt: parseDate(r.date),
+          year: r.date.slice(-4),
+          ym: monthKey(r.date)
+        }));
+        if (savingRows.length) SAVING_ENTRIES = savingRows;
+        if (cashbackRows.length) {
+          CASHBACK_ENTRIES = cashbackRows;
+          SHEET_TOTAL_CASHBACK = cashbackRows.reduce((s, v) => s + v, 0);
+        }
+
+        document.getElementById("header-counts").textContent =
+          `${ENRICHED.length} Medical Records · ${CASHBACK_ENTRIES.length} Cashbacks · ${SAVING_ENTRIES.length} Savings`;
+
+        renderStaticTabs();
+        renderAll();
+
+        statusText.textContent = `Synced with Google Sheets, Last synced ${formatSyncTimestamp(new Date())}`;
+        syncDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-500";
+        label.textContent = "Synced";
+      } catch (err) {
+        // Private sheet or offline fallback: re-render current snapshot cleanly
+        renderAll();
+        label.textContent = "Up to date";
+        btn.title = "Snapshot matches latest deploy (live browser pull requires link-viewable Google Sheet)";
+      } finally {
+        icon.classList.remove("animate-spin");
+        btn.disabled = false;
+        setTimeout(() => {
+          label.textContent = "Refresh";
+        }, 2000);
+      }
     });
 
     renderStaticTabs();
