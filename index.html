@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aurora's Records — Light Theme Dashboard</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Fallback & polish rules so the light theme renders crisply everywhere */
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      margin: 0;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .card-shadow {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 16px rgba(15, 23, 42, 0.03);
+    }
+    .bar-group:hover rect { opacity: 0.92; }
+    .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-thin::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .scroll-thin::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen">
+  <!-- Colorful top ribbon -->
+  <div class="h-1.5 w-full" style="background: linear-gradient(90deg, #fb7185 0%, #fbbf24 35%, #34d399 68%, #38bdf8 100%);"></div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Header -->
+    <header class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 card-shadow">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-rose-100 to-amber-100 border border-rose-200/70 text-rose-600 font-bold text-base">
+              A
+            </span>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+              Aurora's Records Dashboard
+            </h1>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-50 text-sky-700 border border-sky-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
+              Google Sheet Synced Snapshot
+            </span>
+          </div>
+          <p class="text-sm text-slate-500">
+            Source: <span class="font-medium text-slate-700">Aurora_Medical_Expenses_Summary</span> · Apr 2025 – Dec 2026 · 42 Medical Records · 36 Cashbacks · 3 Savings
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Year pills -->
+          <div id="year-filters" class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70">
+            <button data-year="all" class="year-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm">All Years</button>
+            <button data-year="2025" class="year-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">2025</button>
+            <button data-year="2026" class="year-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">2026</button>
+          </div>
+
+          <button id="reset-btn" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors">
+            Reset Filters
+          </button>
+
+          <button id="export-csv-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-colors shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            Export Filtered CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Facility Filter Pills -->
+      <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Facility:</span>
+        <div id="facility-filters" class="flex flex-wrap gap-2"></div>
+      </div>
+    </header>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <!-- Gross Medical -->
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-5 card-shadow relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-rose-400"></div>
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Medical Expenses</p>
+            <p id="kpi-gross" class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">747,035.10</p>
+            <p id="kpi-gross-sub" class="mt-1 text-xs text-slate-500 tabular-nums">42 visits · Avg 17,786.55 / visit</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-3-3v6m-7 4h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grand Total (Net) -->
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-5 card-shadow relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-sky-400"></div>
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Grand Total (Net of Cashback)</p>
+            <p id="kpi-net" class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">732,315.10</p>
+            <p id="kpi-net-sub" class="mt-1 text-xs text-slate-500 tabular-nums">Total_Amount − Total_Cashback</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center text-sky-500 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Total Cashback -->
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-5 card-shadow relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-emerald-400"></div>
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Cashback</p>
+            <p class="mt-2 text-2xl font-bold text-emerald-700 tabular-nums">14,720.00</p>
+            <p class="mt-1 text-xs text-slate-500 tabular-nums">36 entries · 9.50% (sheet) · 1.97% of total</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-500 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Total Saving -->
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-5 card-shadow relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-amber-400"></div>
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Saving</p>
+            <p class="mt-2 text-2xl font-bold text-amber-700 tabular-nums">16,000.00</p>
+            <p class="mt-1 text-xs text-slate-500 tabular-nums">3 deposits (13,000 · 2,000 · 1,000)</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-500 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts Row -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Monthly / Cumulative Chart -->
+      <div class="lg:col-span-2 bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 card-shadow flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Medical Expenses Timeline</h2>
+            <p id="chart-subtitle" class="text-xs text-slate-500">Monthly spend stacked by facility · Click any bar to filter by month</p>
+          </div>
+          <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70 self-start">
+            <button id="mode-monthly" class="px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all">Monthly</button>
+            <button id="mode-cumulative" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">Cumulative</button>
+          </div>
+        </div>
+
+        <div class="relative flex-1 min-h-[270px]">
+          <div id="timeline-chart" class="w-full h-full"></div>
+          <div id="chart-tooltip" class="hidden pointer-events-none fixed z-50 bg-white/95 backdrop-blur border border-slate-200 rounded-xl px-3.5 py-2.5 shadow-lg text-xs text-slate-800 max-w-xs"></div>
+        </div>
+
+        <div id="chart-legend" class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-4" id="legend-items"></div>
+          <span id="active-month-pill" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-medium">
+            <span id="active-month-label"></span>
+            <button id="clear-month-btn" class="hover:text-indigo-950 font-bold" title="Clear month filter">×</button>
+          </span>
+        </div>
+      </div>
+
+      <!-- Facility Donut Breakdown -->
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 card-shadow flex flex-col">
+        <div class="mb-4">
+          <h2 class="text-base font-bold text-slate-900">Spending by Facility</h2>
+          <p class="text-xs text-slate-500">Share of filtered medical expenses</p>
+        </div>
+
+        <div class="flex items-center justify-center py-2">
+          <div id="donut-chart" class="relative w-48 h-48"></div>
+        </div>
+
+        <div id="facility-breakdown" class="mt-4 space-y-2.5 flex-1"></div>
+      </div>
+    </section>
+
+    <!-- Care Phases + Explorer Tabs -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Care Journey & Highlights -->
+      <div class="lg:col-span-4 space-y-6">
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 card-shadow">
+          <h2 class="text-base font-bold text-slate-900">Care Journey Phases</h2>
+          <p class="text-xs text-slate-500 mb-4">Chronological milestones across all 4 facilities</p>
+          <div id="care-phases" class="space-y-3"></div>
+        </div>
+
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 card-shadow">
+          <h2 class="text-base font-bold text-slate-900">Largest Single Records</h2>
+          <p class="text-xs text-slate-500 mb-3">Top expenses in current filter</p>
+          <div id="top-expenses" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Tabbed Records Explorer -->
+      <div class="lg:col-span-8 bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 card-shadow flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
+          <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70 self-start">
+            <button data-tab="medical" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all">
+              Medical Ledger (<span id="tab-count-medical">42</span>)
+            </button>
+            <button data-tab="cashback" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+              Cashback (36)
+            </button>
+            <button data-tab="saving" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+              Saving (3)
+            </button>
+          </div>
+
+          <div id="medical-controls" class="flex flex-wrap items-center gap-2">
+            <div class="relative">
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+              </svg>
+              <input id="search-input" type="text" placeholder="Search place or date..." class="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400/40 focus:border-sky-400 w-44 sm:w-52" />
+            </div>
+            <select id="sort-select" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400/40 text-slate-700 font-medium">
+              <option value="date-desc">Newest First</option>
+              <option value="date-asc">Oldest First</option>
+              <option value="amount-desc">Highest Amount</option>
+              <option value="amount-asc">Lowest Amount</option>
+              <option value="sheet">Original Sheet Order</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Tab: Medical Ledger -->
+        <div id="panel-medical" class="mt-4 flex-1 flex flex-col">
+          <div class="overflow-x-auto max-h-[460px] overflow-y-auto scroll-thin rounded-xl border border-slate-200/70">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-slate-50 sticky top-0 z-10 border-b border-slate-200">
+                <tr>
+                  <th class="py-2.5 px-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">#</th>
+                  <th class="py-2.5 px-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Date</th>
+                  <th class="py-2.5 px-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Place</th>
+                  <th class="py-2.5 px-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-body" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-1">
+            <span id="ledger-summary">Showing 42 of 42 records</span>
+            <span class="font-semibold text-slate-800 tabular-nums">Filtered Subtotal: <span id="ledger-subtotal">747,035.10</span></span>
+          </div>
+        </div>
+
+        <!-- Tab: Cashback -->
+        <div id="panel-cashback" class="hidden mt-4 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
+              <p class="text-xs text-emerald-700 font-medium">Total Cashback</p>
+              <p class="text-lg font-bold text-emerald-900 tabular-nums mt-0.5">14,720.00</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <p class="text-xs text-slate-500 font-medium">Average Entry (36)</p>
+              <p class="text-lg font-bold text-slate-900 tabular-nums mt-0.5">408.89</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <p class="text-xs text-slate-500 font-medium">Largest Single Cashback</p>
+              <p class="text-lg font-bold text-slate-900 tabular-nums mt-0.5">2,200.00</p>
+            </div>
+          </div>
+          <div id="cashback-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-[380px] overflow-y-auto scroll-thin pr-1"></div>
+        </div>
+
+        <!-- Tab: Saving -->
+        <div id="panel-saving" class="hidden mt-4 space-y-4">
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200/70 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">Total Saving Balance</p>
+              <p class="text-2xl font-bold text-amber-900 tabular-nums mt-0.5">16,000.00</p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white text-amber-800 border border-amber-200">3 Recorded Deposits</span>
+          </div>
+          <div id="saving-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-400 pb-4">
+      Aurora_Medical_Expenses_Summary · Data extracted directly from Google Sheets (`Data`, `Saving`, `Cashback` tabs)
+    </footer>
+  </div>
+
+  <script>
+    // Exact data extracted from Google Sheet: Aurora_Medical_Expenses_Summary
+    const RAW_RECORDS = [
+      { id: 1, date: "26/04/2025", place: "GFC, BKK", amount: 9150.00 },
+      { id: 2, date: "06/05/2025", place: "GFC, BKK", amount: 8150.00 },
+      { id: 3, date: "06/05/2025", place: "GFC, BKK", amount: 80000.00 },
+      { id: 4, date: "16/05/2025", place: "GFC, BKK", amount: 720.00 },
+      { id: 5, date: "19/05/2025", place: "GFC, BKK", amount: 155000.00 },
+      { id: 6, date: "15/06/2025", place: "GFC, BKK", amount: 39000.00 },
+      { id: 7, date: "12/12/2025", place: "GFC, BKK", amount: 2700.00 },
+      { id: 8, date: "12/01/2026", place: "GFC, BKK", amount: 7800.00 },
+      { id: 9, date: "21/01/2026", place: "GFC, BKK", amount: 4630.00 },
+      { id: 10, date: "29/01/2026", place: "GFC, BKK", amount: 41600.00 },
+      { id: 11, date: "08/02/2026", place: "GFC, BKK", amount: 8480.00 },
+      { id: 12, date: "24/02/2026", place: "GFC, BKK", amount: 9600.00 },
+      { id: 13, date: "15/03/2026", place: "GFC, BKK", amount: 6400.00 },
+      { id: 14, date: "29/03/2026", place: "GFC, BKK", amount: 2700.00 },
+      { id: 15, date: "04/04/2026", place: "GFC, BKK", amount: 20700.00 },
+      { id: 16, date: "17/04/2026", place: "Perfect Mum, Khon Kaen", amount: 4370.00 },
+      { id: 17, date: "15/05/2026", place: "Perfect Mum, Khon Kaen", amount: 3200.00 },
+      { id: 18, date: "12/06/2026", place: "Perfect Mum, Khon Kaen", amount: 3000.00 },
+      { id: 19, date: "06/07/2026", place: "Perfect Mum, Khon Kaen", amount: 3200.00 },
+      { id: 20, date: "18/07/2026", place: "Perfect Mum, Khon Kaen", amount: 640.00 },
+      { id: 21, date: "03/08/2026", place: "Perfect Mum, Khon Kaen", amount: 10100.00 },
+      { id: 22, date: "04/09/2026", place: "Perfect Mum, Khon Kaen", amount: 3320.00 },
+      { id: 23, date: "07/09/2026", place: "Perfect Mum, Khon Kaen", amount: 300.00 },
+      { id: 24, date: "25/09/2026", place: "Perfect Mum, Khon Kaen", amount: 1600.00 },
+      { id: 25, date: "02/10/2026", place: "Perfect Mum, Khon Kaen", amount: 1600.00 },
+      { id: 26, date: "09/10/2026", place: "Bangkok Hospital, Khon Kean", amount: 267526.00 },
+      { id: 27, date: "12/10/2026", place: "Bangkok Hospital, Khon Kean", amount: 3990.00 },
+      { id: 28, date: "13/10/2026", place: "Bangkok Hospital, Khon Kean", amount: 1346.00 },
+      { id: 29, date: "17/10/2026", place: "Bangkok Hospital, Khon Kean", amount: 1200.00 },
+      { id: 30, date: "19/11/2026", place: "Bangkok Hospital, Khon Kean", amount: 1400.00 },
+      { id: 31, date: "23/10/2026", place: "Bangkok Hospital, Khon Kean", amount: 640.00 },
+      { id: 32, date: "30/10/2026", place: "Bangkok Hospital, Khon Kean", amount: 890.00 },
+      { id: 33, date: "05/11/2026", place: "Bangkok Hospital, Khon Kean", amount: 890.00 },
+      { id: 34, date: "05/11/2026", place: "Bangkok Hospital, Khon Kean", amount: 669.00 },
+      { id: 35, date: "08/11/2026", place: "Bangkok Hospital, Khon Kean", amount: 1424.90 },
+      { id: 36, date: "11/11/2026", place: "Physical Therapy, KKU", amount: 920.00 },
+      { id: 37, date: "17/11/2026", place: "Physical Therapy, KKU", amount: 920.00 },
+      { id: 38, date: "19/11/2026", place: "Physical Therapy, KKU", amount: 920.00 },
+      { id: 39, date: "21/11/2026", place: "Physical Therapy, KKU", amount: 1030.00 },
+      { id: 40, date: "22/11/2026", place: "Bangkok Hospital, Khon Kean", amount: 825.20 },
+      { id: 41, date: "28/11/2026", place: "Bangkok Hospital, Khon Kean", amount: 2300.00 },
+      { id: 42, date: "08/12/2026", place: "Bangkok Hospital, Khon Kean", amount: 32184.00 }
+    ];
+
+    const SAVING_ENTRIES = [13000.00, 2000.00, 1000.00];
+    const CASHBACK_ENTRIES = [
+      2200, 400, 360, 200, 300, 1600, 40, 260, 600, 100, 40, 240,
+      400, 100, 100, 80, 1400, 300, 400, 40, 120, 200, 40, 100,
+      80, 600, 200, 30, 1350, 500, 270, 1000, 200, 750, 30, 90
+    ];
+    const SHEET_TOTAL_CASHBACK = 14720.00;
+
+    const FACILITY_META = {
+      "GFC, BKK": {
+        short: "GFC, BKK",
+        phase: "Fertility & Early Care",
+        color: "#fb7185",
+        badgeBg: "bg-rose-50",
+        badgeText: "text-rose-700",
+        badgeBorder: "border-rose-200",
+        dot: "bg-rose-400"
+      },
+      "Bangkok Hospital, Khon Kean": {
+        short: "Bangkok Hospital, Khon Kean",
+        phase: "Delivery & Hospital Care",
+        color: "#38bdf8",
+        badgeBg: "bg-sky-50",
+        badgeText: "text-sky-700",
+        badgeBorder: "border-sky-200",
+        dot: "bg-sky-400"
+      },
+      "Perfect Mum, Khon Kaen": {
+        short: "Perfect Mum, Khon Kaen",
+        phase: "Prenatal Clinic",
+        color: "#a78bfa",
+        badgeBg: "bg-violet-50",
+        badgeText: "text-violet-700",
+        badgeBorder: "border-violet-200",
+        dot: "bg-violet-400"
+      },
+      "Physical Therapy, KKU": {
+        short: "Physical Therapy, KKU",
+        phase: "Postnatal / Therapy",
+        color: "#2dd4bf",
+        badgeBg: "bg-teal-50",
+        badgeText: "text-teal-700",
+        badgeBorder: "border-teal-200",
+        dot: "bg-teal-400"
+      }
+    };
+
+    const FACILITIES = Object.keys(FACILITY_META);
+
+    // Parse DD/MM/YYYY
+    function parseDate(str) {
+      const [dd, mm, yyyy] = str.split("/").map(Number);
+      return new Date(yyyy, mm - 1, dd);
+    }
+
+    function monthKey(dateStr) {
+      const [dd, mm, yyyy] = dateStr.split("/");
+      return `${yyyy}-${mm}`;
+    }
+
+    function formatMonthLabel(ym) {
+      const [y, m] = ym.split("-").map(Number);
+      const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      return `${names[m - 1]} ${String(y).slice(2)}`;
+    }
+
+    function formatNum(n) {
+      return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatCompact(n) {
+      if (n >= 1000000) return (n / 1000000).toFixed(1) + "M";
+      if (n >= 1000) return Math.round(n / 1000) + "k";
+      return String(Math.round(n));
+    }
+
+    const ENRICHED = RAW_RECORDS.map(r => ({
+      ...r,
+      dt: parseDate(r.date),
+      year: r.date.slice(-4),
+      ym: monthKey(r.date)
+    }));
+
+    const state = {
+      year: "all",
+      facility: "all",
+      month: null,
+      search: "",
+      sort: "date-desc",
+      chartMode: "monthly",
+      tab: "medical"
+    };
+
+    function getFilteredRecords(ignoreMonth = false) {
+      return ENRICHED.filter(r => {
+        if (state.year !== "all" && r.year !== state.year) return false;
+        if (state.facility !== "all" && r.place !== state.facility) return false;
+        if (!ignoreMonth && state.month && r.ym !== state.month) return false;
+        if (state.search.trim()) {
+          const q = state.search.trim().toLowerCase();
+          if (!r.place.toLowerCase().includes(q) && !r.date.toLowerCase().includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderFacilityPills() {
+      const container = document.getElementById("facility-filters");
+      const buttons = [
+        { key: "all", label: "All Facilities", dot: "bg-slate-400" },
+        ...FACILITIES.map(f => ({ key: f, label: f, dot: FACILITY_META[f].dot }))
+      ];
+
+      container.innerHTML = buttons.map(b => {
+        const active = state.facility === b.key;
+        return `
+          <button data-facility="${b.key}" class="facility-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+            active
+              ? "bg-slate-900 text-white border-slate-900 shadow-sm"
+              : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+          }">
+            <span class="w-2 h-2 rounded-full ${b.dot}"></span>
+            ${b.label}
+          </button>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".facility-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.facility = btn.dataset.facility;
+          renderAll();
+        });
+      });
+    }
+
+    function renderKPIs(records) {
+      const gross = records.reduce((s, r) => s + r.amount, 0);
+      const count = records.length;
+      const avg = count ? gross / count : 0;
+
+      document.getElementById("kpi-gross").textContent = formatNum(gross);
+      document.getElementById("kpi-gross-sub").textContent = `${count} visit${count === 1 ? "" : "s"} · Avg ${formatNum(avg)} / visit`;
+
+      const isUnfiltered = state.year === "all" && state.facility === "all" && !state.month && !state.search.trim();
+      const net = isUnfiltered ? gross - SHEET_TOTAL_CASHBACK : Math.max(0, gross - SHEET_TOTAL_CASHBACK);
+      document.getElementById("kpi-net").textContent = isUnfiltered ? formatNum(net) : formatNum(gross);
+      document.getElementById("kpi-net-sub").textContent = isUnfiltered
+        ? "Total_Amount − Total_Cashback"
+        : "Filtered gross (cashback not split by visit)";
+
+      const resetBtn = document.getElementById("reset-btn");
+      if (!isUnfiltered) {
+        resetBtn.classList.remove("hidden");
+      } else {
+        resetBtn.classList.add("hidden");
+      }
+    }
+
+    function renderTimelineChart() {
+      const recordsForTimeline = getFilteredRecords(true);
+      const chartEl = document.getElementById("timeline-chart");
+      const tooltip = document.getElementById("chart-tooltip");
+      const legendItems = document.getElementById("legend-items");
+
+      legendItems.innerHTML = FACILITIES.map(f => `
+        <span class="inline-flex items-center gap-1.5 text-slate-600 font-medium">
+          <span class="w-2.5 h-2.5 rounded-sm" style="background:${FACILITY_META[f].color}"></span>
+          ${f}
+        </span>
+      `).join("");
+
+      const monthPill = document.getElementById("active-month-pill");
+      if (state.month) {
+        monthPill.classList.remove("hidden");
+        document.getElementById("active-month-label").textContent = `Month: ${formatMonthLabel(state.month)}`;
+      } else {
+        monthPill.classList.add("hidden");
+      }
+
+      const byMonthMap = new Map();
+      recordsForTimeline.forEach(r => {
+        if (!byMonthMap.has(r.ym)) {
+          byMonthMap.set(r.ym, { ym: r.ym, total: 0, byFac: {} });
+        }
+        const entry = byMonthMap.get(r.ym);
+        entry.total += r.amount;
+        entry.byFac[r.place] = (entry.byFac[r.place] || 0) + r.amount;
+      });
+
+      const months = Array.from(byMonthMap.values()).sort((a, b) => a.ym.localeCompare(b.ym));
+      if (!months.length) {
+        chartEl.innerHTML = `<div class="h-64 flex items-center justify-center text-sm text-slate-400">No records match the current filters.</div>`;
+        return;
+      }
+
+      const W = 720, H = 265;
+      const pad = { top: 18, right: 16, bottom: 38, left: 52 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      if (state.chartMode === "monthly") {
+        document.getElementById("chart-subtitle").textContent = "Monthly spend stacked by facility · Click any bar to filter by month";
+        const maxVal = Math.max(...months.map(m => m.total), 1000);
+        const yTicks = 4;
+        const stepW = plotW / months.length;
+        const barW = Math.min(34, Math.max(12, stepW * 0.62));
+
+        let gridSvg = "";
+        for (let i = 0; i <= yTicks; i++) {
+          const val = (maxVal / yTicks) * i;
+          const y = pad.top + plotH - (plotH * i) / yTicks;
+          gridSvg += `
+            <line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="${i === 0 ? "" : "3 3"}" />
+            <text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="10.5">${formatCompact(val)}</text>
+          `;
+        }
+
+        let barsSvg = "";
+        months.forEach((m, idx) => {
+          const cx = pad.left + stepW * idx + stepW / 2;
+          const x = cx - barW / 2;
+          let yCursor = pad.top + plotH;
+          const isSelected = state.month === m.ym;
+          const dimmed = state.month && !isSelected;
+
+          let stackRects = "";
+          FACILITIES.forEach(fac => {
+            const v = m.byFac[fac] || 0;
+            if (v <= 0) return;
+            const h = (v / maxVal) * plotH;
+            yCursor -= h;
+            stackRects += `<rect x="${x}" y="${yCursor}" width="${barW}" height="${Math.max(h, 1.5)}" rx="2" fill="${FACILITY_META[fac].color}" />`;
+          });
+
+          const outline = isSelected
+            ? `<rect x="${x - 2}" y="${yCursor - 2}" width="${barW + 4}" height="${pad.top + plotH - yCursor + 4}" rx="4" fill="none" stroke="#4f46e5" stroke-width="2" />`
+            : "";
+
+          barsSvg += `
+            <g class="bar-group cursor-pointer" data-ym="${m.ym}" style="opacity:${dimmed ? 0.38 : 1}">
+              <rect x="${cx - stepW / 2}" y="${pad.top}" width="${stepW}" height="${plotH}" fill="transparent" />
+              ${stackRects}
+              ${outline}
+              <text x="${cx}" y="${H - 12}" text-anchor="middle" fill="${isSelected ? "#4338ca" : "#64748b"}" font-weight="${isSelected ? "700" : "500"}" font-size="10">${formatMonthLabel(m.ym)}</text>
+            </g>
+          `;
+        });
+
+        chartEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto select-none">${gridSvg}${barsSvg}</svg>`;
+
+        chartEl.querySelectorAll(".bar-group").forEach(g => {
+          const ym = g.dataset.ym;
+          const m = byMonthMap.get(ym);
+          g.addEventListener("click", () => {
+            state.month = state.month === ym ? null : ym;
+            renderAll();
+          });
+          g.addEventListener("mousemove", e => {
+            const lines = FACILITIES.filter(f => m.byFac[f] > 0)
+              .map(f => `<div class="flex items-center justify-between gap-4"><span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full" style="background:${FACILITY_META[f].color}"></span>${f}</span><span class="font-semibold tabular-nums">${formatNum(m.byFac[f])}</span></div>`)
+              .join("");
+            tooltip.innerHTML = `
+              <div class="font-bold text-slate-900 mb-1">${formatMonthLabel(ym)} · Total: <span class="tabular-nums">${formatNum(m.total)}</span></div>
+              <div class="space-y-0.5 text-slate-600">${lines}</div>
+            `;
+            tooltip.classList.remove("hidden");
+            tooltip.style.left = Math.min(window.innerWidth - 270, e.clientX + 14) + "px";
+            tooltip.style.top = Math.max(12, e.clientY - 20) + "px";
+          });
+          g.addEventListener("mouseleave", () => tooltip.classList.add("hidden"));
+        });
+      } else {
+        document.getElementById("chart-subtitle").textContent = "Cumulative medical spend trajectory across filtered months";
+        let running = 0;
+        const cumPoints = months.map(m => {
+          running += m.total;
+          return { ...m, cum: running };
+        });
+        const maxVal = Math.max(running, 1000);
+        const yTicks = 4;
+
+        let gridSvg = "";
+        for (let i = 0; i <= yTicks; i++) {
+          const val = (maxVal / yTicks) * i;
+          const y = pad.top + plotH - (plotH * i) / yTicks;
+          gridSvg += `
+            <line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="${i === 0 ? "" : "3 3"}" />
+            <text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="10.5">${formatCompact(val)}</text>
+          `;
+        }
+
+        const coords = cumPoints.map((p, idx) => {
+          const x = cumPoints.length === 1 ? pad.left + plotW / 2 : pad.left + (plotW * idx) / (cumPoints.length - 1);
+          const y = pad.top + plotH - (p.cum / maxVal) * plotH;
+          return { x, y, ...p };
+        });
+
+        const lineD = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c.x},${c.y}`).join(" ");
+        const areaD = `${lineD} L${coords[coords.length - 1].x},${pad.top + plotH} L${coords[0].x},${pad.top + plotH} Z`;
+
+        const dotsSvg = coords.map(c => `
+          <g class="cum-dot cursor-pointer" data-ym="${c.ym}">
+            <circle cx="${c.x}" cy="${c.y}" r="8" fill="transparent" />
+            <circle cx="${c.x}" cy="${c.y}" r="4" fill="#ffffff" stroke="#0ea5e9" stroke-width="2.5" />
+            <text x="${c.x}" y="${H - 12}" text-anchor="middle" fill="#64748b" font-size="10">${formatMonthLabel(c.ym)}</text>
+          </g>
+        `).join("");
+
+        chartEl.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto select-none">
+            <defs>
+              <linearGradient id="cumGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02" />
+              </linearGradient>
+            </defs>
+            ${gridSvg}
+            <path d="${areaD}" fill="url(#cumGrad)" />
+            <path d="${lineD}" fill="none" stroke="#0284c7" stroke-width="2.75" stroke-linejoin="round" stroke-linecap="round" />
+            ${dotsSvg}
+          </svg>
+        `;
+
+        chartEl.querySelectorAll(".cum-dot").forEach((g, idx) => {
+          const p = coords[idx];
+          g.addEventListener("mousemove", e => {
+            tooltip.innerHTML = `
+              <div class="font-bold text-slate-900 mb-1">${formatMonthLabel(p.ym)}</div>
+              <div class="text-slate-600">Month Spend: <span class="font-semibold text-slate-900 tabular-nums">${formatNum(p.total)}</span></div>
+              <div class="text-sky-700">Cumulative: <span class="font-bold tabular-nums">${formatNum(p.cum)}</span></div>
+            `;
+            tooltip.classList.remove("hidden");
+            tooltip.style.left = Math.min(window.innerWidth - 260, e.clientX + 14) + "px";
+            tooltip.style.top = Math.max(12, e.clientY - 20) + "px";
+          });
+          g.addEventListener("mouseleave", () => tooltip.classList.add("hidden"));
+        });
+      }
+    }
+
+    function renderDonut(records) {
+      const total = records.reduce((s, r) => s + r.amount, 0);
+      const donutEl = document.getElementById("donut-chart");
+      const listEl = document.getElementById("facility-breakdown");
+
+      const grouped = FACILITIES.map(f => {
+        const rows = records.filter(r => r.place === f);
+        const sum = rows.reduce((s, r) => s + r.amount, 0);
+        return { place: f, sum, count: rows.length, pct: total ? (sum / total) * 100 : 0 };
+      }).sort((a, b) => b.sum - a.sum);
+
+      const R = 70, rInner = 46, cx = 96, cy = 96;
+      const circumference = 2 * Math.PI * R;
+      const strokeW = R - rInner;
+      const midR = (R + rInner) / 2;
+      const midCirc = 2 * Math.PI * midR;
+
+      let offset = 0;
+      let arcs = "";
+      grouped.forEach(item => {
+        if (item.sum <= 0) return;
+        const dash = (item.sum / total) * midCirc;
+        arcs += `
+          <circle cx="${cx}" cy="${cy}" r="${midR}"
+            fill="none"
+            stroke="${FACILITY_META[item.place].color}"
+            stroke-width="${strokeW}"
+            stroke-dasharray="${dash} ${midCirc - dash}"
+            stroke-dashoffset="${-offset}"
+            transform="rotate(-90 ${cx} ${cy})"
+            class="cursor-pointer transition-opacity hover:opacity-80"
+            data-facility="${item.place}"
+          />
+        `;
+        offset += dash;
+      });
+
+      donutEl.innerHTML = `
+        <svg viewBox="0 0 192 192" class="w-48 h-48">
+          <circle cx="${cx}" cy="${cy}" r="${midR}" fill="none" stroke="#f1f5f9" stroke-width="${strokeW}" />
+          ${arcs}
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-4">
+          <span class="text-xs font-medium text-slate-400">Filtered</span>
+          <span class="text-sm font-bold text-slate-900 tabular-nums">${formatNum(total)}</span>
+        </div>
+      `;
+
+      donutEl.querySelectorAll("circle[data-facility]").forEach(c => {
+        c.addEventListener("click", () => {
+          const f = c.dataset.facility;
+          state.facility = state.facility === f ? "all" : f;
+          renderAll();
+        });
+      });
+
+      listEl.innerHTML = grouped.map(item => {
+        const meta = FACILITY_META[item.place];
+        const active = state.facility === item.place;
+        return `
+          <button data-facility="${item.place}" class="fac-row w-full text-left p-2.5 rounded-xl border transition-all ${
+            active ? "bg-slate-50 border-slate-300 shadow-sm" : "bg-white border-slate-100 hover:bg-slate-50"
+          }">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="flex items-center gap-2 font-semibold text-slate-800 truncate">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${meta.color}"></span>
+                <span class="truncate">${item.place}</span>
+              </span>
+              <span class="font-bold text-slate-900 tabular-nums shrink-0">${formatNum(item.sum)}</span>
+            </div>
+            <div class="mt-1.5 flex items-center gap-2">
+              <div class="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full" style="width:${item.pct.toFixed(1)}%; background:${meta.color}"></div>
+              </div>
+              <span class="text-xs text-slate-500 tabular-nums w-24 text-right">${item.count} visits · ${item.pct.toFixed(1)}%</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".fac-row").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const f = btn.dataset.facility;
+          state.facility = state.facility === f ? "all" : f;
+          renderAll();
+        });
+      });
+    }
+
+    function renderPhasesAndTop(records) {
+      const phasesEl = document.getElementById("care-phases");
+      const phases = [
+        { place: "GFC, BKK", range: "Apr 2025 – Apr 2026" },
+        { place: "Perfect Mum, Khon Kaen", range: "Apr 2026 – Oct 2026" },
+        { place: "Bangkok Hospital, Khon Kean", range: "Oct 2026 – Dec 2026" },
+        { place: "Physical Therapy, KKU", range: "Nov 2026" }
+      ];
+
+      phasesEl.innerHTML = phases.map((p, idx) => {
+        const meta = FACILITY_META[p.place];
+        const rows = ENRICHED.filter(r => r.place === p.place);
+        const sum = rows.reduce((s, r) => s + r.amount, 0);
+        return `
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50/80 border border-slate-200/60">
+            <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0 mt-0.5" style="background:${meta.color}">
+              ${idx + 1}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xs font-bold text-slate-900 truncate">${meta.phase}</p>
+                <span class="text-xs font-bold text-slate-900 tabular-nums">${formatNum(sum)}</span>
+              </div>
+              <p class="text-xs text-slate-600 truncate">${p.place}</p>
+              <p class="text-xs text-slate-400 mt-0.5">${p.range} · ${rows.length} visits</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const topEl = document.getElementById("top-expenses");
+      const top3 = [...records].sort((a, b) => b.amount - a.amount).slice(0, 3);
+      if (!top3.length) {
+        topEl.innerHTML = `<p class="text-xs text-slate-400">No records in filter.</p>`;
+        return;
+      }
+      topEl.innerHTML = top3.map((r, i) => {
+        const meta = FACILITY_META[r.place];
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-100 bg-slate-50/50">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-400">#${i + 1}</span>
+                <span class="text-xs font-semibold text-slate-800 truncate">${r.place}</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">${r.date}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-bold tabular-nums ${meta.badgeBg} ${meta.badgeText} border ${meta.badgeBorder}">
+              ${formatNum(r.amount)}
+            </span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderLedger(records) {
+      const sorted = [...records];
+      if (state.sort === "date-desc") sorted.sort((a, b) => b.dt - a.dt || b.id - a.id);
+      else if (state.sort === "date-asc") sorted.sort((a, b) => a.dt - b.dt || a.id - b.id);
+      else if (state.sort === "amount-desc") sorted.sort((a, b) => b.amount - a.amount);
+      else if (state.sort === "amount-asc") sorted.sort((a, b) => a.amount - b.amount);
+      else sorted.sort((a, b) => a.id - b.id);
+
+      document.getElementById("tab-count-medical").textContent = sorted.length;
+      const body = document.getElementById("ledger-body");
+
+      if (!sorted.length) {
+        body.innerHTML = `<tr><td colspan="4" class="py-10 text-center text-sm text-slate-400">No matching records found.</td></tr>`;
+      } else {
+        body.innerHTML = sorted.map(r => {
+          const meta = FACILITY_META[r.place];
+          return `
+            <tr class="hover:bg-slate-50/80 transition-colors">
+              <td class="py-2.5 px-3.5 text-xs text-slate-400 tabular-nums">${r.id}</td>
+              <td class="py-2.5 px-3.5 text-xs font-medium text-slate-700 tabular-nums whitespace-nowrap">${r.date}</td>
+              <td class="py-2.5 px-3.5 text-xs">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-medium border ${meta.badgeBg} ${meta.badgeText} ${meta.badgeBorder}">
+                  <span class="w-1.5 h-1.5 rounded-full ${meta.dot}"></span>
+                  ${r.place}
+                </span>
+              </td>
+              <td class="py-2.5 px-3.5 text-xs font-bold text-slate-900 text-right tabular-nums whitespace-nowrap">${formatNum(r.amount)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const subtotal = sorted.reduce((s, r) => s + r.amount, 0);
+      document.getElementById("ledger-summary").textContent = `Showing ${sorted.length} of ${ENRICHED.length} records`;
+      document.getElementById("ledger-subtotal").textContent = formatNum(subtotal);
+    }
+
+    function renderStaticTabs() {
+      const cbGrid = document.getElementById("cashback-grid");
+      const maxCb = Math.max(...CASHBACK_ENTRIES);
+      cbGrid.innerHTML = CASHBACK_ENTRIES.map((val, idx) => {
+        const pct = Math.max(8, (val / maxCb) * 100);
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="text-slate-400 font-medium">#${idx + 1}</span>
+              <span class="font-bold text-emerald-700 tabular-nums">${formatNum(val)}</span>
+            </div>
+            <div class="h-1.5 rounded-full bg-emerald-100 overflow-hidden">
+              <div class="h-full rounded-full bg-emerald-400" style="width:${pct.toFixed(0)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const savingList = document.getElementById("saving-list");
+      const totalSav = SAVING_ENTRIES.reduce((s, v) => s + v, 0);
+      savingList.innerHTML = SAVING_ENTRIES.map((val, idx) => {
+        const pct = (val / totalSav) * 100;
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="flex items-center justify-between text-sm mb-2">
+              <span class="font-semibold text-slate-700">Deposit #${idx + 1}</span>
+              <span class="font-bold text-amber-700 tabular-nums">${formatNum(val)} <span class="text-xs font-medium text-slate-400">(${pct.toFixed(1)}%)</span></span>
+            </div>
+            <div class="h-2 rounded-full bg-amber-100 overflow-hidden">
+              <div class="h-full rounded-full bg-amber-400" style="width:${pct.toFixed(1)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderFacilityPills();
+      const filtered = getFilteredRecords(false);
+      renderKPIs(filtered);
+      renderTimelineChart();
+      renderDonut(filtered);
+      renderPhasesAndTop(filtered);
+      renderLedger(filtered);
+    }
+
+    // Event bindings
+    document.querySelectorAll(".year-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.year = btn.dataset.year;
+        document.querySelectorAll(".year-btn").forEach(b => {
+          const active = b.dataset.year === state.year;
+          b.className = `year-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            active ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+          }`;
+        });
+        state.month = null;
+        renderAll();
+      });
+    });
+
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      state.year = "all";
+      state.facility = "all";
+      state.month = null;
+      state.search = "";
+      document.getElementById("search-input").value = "";
+      document.querySelectorAll(".year-btn").forEach(b => {
+        const active = b.dataset.year === "all";
+        b.className = `year-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+          active ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+        }`;
+      });
+      renderAll();
+    });
+
+    document.getElementById("clear-month-btn").addEventListener("click", () => {
+      state.month = null;
+      renderAll();
+    });
+
+    document.getElementById("mode-monthly").addEventListener("click", () => {
+      state.chartMode = "monthly";
+      document.getElementById("mode-monthly").className = "px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all";
+      document.getElementById("mode-cumulative").className = "px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all";
+      renderTimelineChart();
+    });
+
+    document.getElementById("mode-cumulative").addEventListener("click", () => {
+      state.chartMode = "cumulative";
+      document.getElementById("mode-cumulative").className = "px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all";
+      document.getElementById("mode-monthly").className = "px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all";
+      renderTimelineChart();
+    });
+
+    document.getElementById("search-input").addEventListener("input", e => {
+      state.search = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById("sort-select").addEventListener("change", e => {
+      state.sort = e.target.value;
+      renderLedger(getFilteredRecords(false));
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.tab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          const active = b.dataset.tab === state.tab;
+          b.className = `tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            active ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+          }`;
+        });
+        ["medical", "cashback", "saving"].forEach(t => {
+          document.getElementById(`panel-${t}`).classList.toggle("hidden", t !== state.tab);
+        });
+        document.getElementById("medical-controls").classList.toggle("hidden", state.tab !== "medical");
+      });
+    });
+
+    document.getElementById("export-csv-btn").addEventListener("click", () => {
+      const rows = getFilteredRecords(false);
+      const csv = ["Row,Date,Place,Amount", ...rows.map(r => `${r.id},"${r.date}","${r.place}",${r.amount.toFixed(2)}`)].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "aurora_medical_records.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    renderStaticTabs();
+    renderAll();
+  </script>
+</body>
+</html>
