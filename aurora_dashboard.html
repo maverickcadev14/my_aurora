@@ -85,13 +85,6 @@
             Reset Filters
           </button>
 
-          <button id="export-csv-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-colors shadow-sm">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
-            </svg>
-            Export Filtered CSV
-          </button>
-
           <button id="refresh-btn" title="Refresh records from Google Sheets" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition-colors shadow-sm">
             <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -1018,18 +1011,6 @@
         });
         document.getElementById("medical-controls").classList.toggle("hidden", state.tab !== "medical");
       });
-    });
-
-    document.getElementById("export-csv-btn").addEventListener("click", () => {
-      const rows = getFilteredRecords(false);
-      const csv = ["Row,Date,Place,Amount", ...rows.map(r => `${r.id},"${r.date}","${r.place}",${r.amount.toFixed(2)}`)].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "aurora_medical_records.csv";
-      a.click();
-      URL.revokeObjectURL(url);
     });
 
     const SHEET_ID = "1VEwvQlOfbm9V6qbacL9hnlSd1FcU3yBr-7_w-FxR5Wk";
