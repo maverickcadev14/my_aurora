@@ -63,34 +63,36 @@
             <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
               My Aurora Summary
             </h1>
-            <span id="sync-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-50 text-sky-700 border border-sky-200 tabular-nums">
-              <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              <span id="sync-status-text">Synced with Google Sheets, Last synced 10/12/2026, 23:41:39</span>
-            </span>
           </div>
           <p class="text-sm text-slate-500">
             Source: <span class="font-medium text-slate-700">Aurora_Medical_Expenses_Summary</span> · Apr 2025 – Dec 2026 · <span id="header-counts">42 Medical Records · 36 Cashbacks · 3 Savings</span>
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center justify-end gap-2">
-          <!-- Year pills -->
-          <div id="year-filters" class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70">
-            <button data-year="all" class="year-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm">All Years</button>
-            <button data-year="2025" class="year-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">2025</button>
-            <button data-year="2026" class="year-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">2026</button>
+        <div class="flex flex-col items-start lg:items-end gap-2">
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <!-- Year pills -->
+            <div id="year-filters" class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70">
+              <button data-year="all" class="year-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm">All Years</button>
+              <button data-year="2025" class="year-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">2025</button>
+              <button data-year="2026" class="year-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">2026</button>
+            </div>
+
+            <button id="reset-btn" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors">
+              Reset Filters
+            </button>
+
+            <button id="refresh-btn" title="Refresh records from Google Sheets" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition-colors shadow-sm">
+              <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span id="refresh-label">Refresh</span>
+            </button>
           </div>
-
-          <button id="reset-btn" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors">
-            Reset Filters
-          </button>
-
-          <button id="refresh-btn" title="Refresh records from Google Sheets" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition-colors shadow-sm">
-            <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-            <span id="refresh-label">Refresh</span>
-          </button>
+          <span id="sync-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-50 text-sky-700 border border-sky-200 tabular-nums">
+            <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <span id="sync-status-text">Synced with Google Sheets, Last synced 10/12/2026, 23:41:39</span>
+          </span>
         </div>
       </div>
 
@@ -1058,13 +1060,18 @@
 
       btn.disabled = true;
       icon.classList.add("animate-spin");
-      label.textContent = "Syncing...";
+      label.textContent = "Refreshing";
+
+      const minDelay = new Promise(resolve => setTimeout(resolve, 500));
 
       try {
-        const [dataPayload, savingPayload, cashbackPayload] = await Promise.all([
-          fetchSheetTab("Data"),
-          fetchSheetTab("Saving"),
-          fetchSheetTab("Cashback")
+        const [[dataPayload, savingPayload, cashbackPayload]] = await Promise.all([
+          Promise.all([
+            fetchSheetTab("Data"),
+            fetchSheetTab("Saving"),
+            fetchSheetTab("Cashback")
+          ]),
+          minDelay
         ]);
 
         const dataRows = (dataPayload.table?.rows || []).map((row, idx) => {
@@ -1106,6 +1113,7 @@
         syncDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-500";
         label.textContent = "Synced";
       } catch (err) {
+        await minDelay;
         // Private sheet or offline fallback: re-render current snapshot cleanly
         renderAll();
         label.textContent = "Up to date";
