@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>My Aurora Summary</title>
+  <title>My Aurora Expense Summary</title>
   <meta name="description" content="Light-theme dashboard tracking Aurora's medical expenses, savings, and cashback records." />
   <meta name="theme-color" content="#f8fafc" />
 
@@ -20,13 +20,13 @@
   <link rel="manifest" href="manifest.webmanifest" />
 
   <!-- Social / Link Preview Metadata -->
-  <meta property="og:title" content="My Aurora Summary" />
+  <meta property="og:title" content="My Aurora Expense Summary" />
   <meta property="og:description" content="Light-theme dashboard tracking Aurora's medical expenses, savings, and cashback records." />
   <meta property="og:image" content="https://my-aurora.onrender.com/icon-512.png" />
   <meta property="og:url" content="https://my-aurora.onrender.com/" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="My Aurora Summary" />
+  <meta name="twitter:title" content="My Aurora Expense Summary" />
   <meta name="twitter:description" content="Light-theme dashboard tracking Aurora's medical expenses, savings, and cashback records." />
   <meta name="twitter:image" content="https://my-aurora.onrender.com/icon-512.png" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
@@ -57,12 +57,15 @@
     <!-- Header -->
     <header class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 card-shadow">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div class="space-y-1">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <img src="icon-192.png" alt="Aurora icon" class="w-10 h-10 rounded-xl border border-slate-200/80 shadow-sm object-cover shrink-0" />
-            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-              My Aurora Summary
-            </h1>
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-3">
+            <img src="icon-192.png" alt="Aurora icon" class="w-11 h-11 rounded-xl border border-slate-200/80 shadow-sm object-cover shrink-0" />
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+                My Aurora Expense Summary
+              </h1>
+              <p class="text-xs font-medium text-slate-500">Developed by Maverick</p>
+            </div>
           </div>
           <p class="text-sm text-slate-500">
             Source: <span class="font-medium text-slate-700">Aurora_Medical_Expenses_Summary</span> · Apr 2025 – Dec 2026 · <span id="header-counts">42 Medical Records · 36 Cashbacks · 3 Savings</span>
@@ -320,10 +323,6 @@
         </div>
       </div>
     </section>
-
-    <footer class="text-center text-xs text-slate-400 pb-4">
-      Aurora_Medical_Expenses_Summary · Data extracted directly from Google Sheets (`Data`, `Saving`, `Cashback` tabs)
-    </footer>
   </div>
 
   <script>

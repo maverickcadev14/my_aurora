@@ -1,5 +1,5 @@
 {
-  "name": "My Aurora Summary",
+  "name": "My Aurora Expense Summary",
   "short_name": "Aurora",
   "description": "Light-theme dashboard tracking Aurora's medical expenses, savings, and cashback records.",
   "start_url": "/",
