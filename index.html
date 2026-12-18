@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>My Aurora Expense Summary</title>
   <meta name="description" content="Light-theme dashboard tracking Aurora's medical expenses, savings, and cashback records." />
-  <meta name="theme-color" content="#f8fafc" />
+  <meta name="theme-color" content="#dff1fe" />
 
   <!-- iPhone / iOS Add to Home Screen & Web App Metadata -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -31,68 +31,69 @@
   <meta name="twitter:image" content="https://my-aurora.onrender.com/icon-512.png" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
-    /* Fallback & polish rules so the light theme renders crisply everywhere */
+    /* Light blue sky theme styling */
     body {
-      background-color: #f8fafc;
-      color: #0f172a;
+      background: linear-gradient(180deg, #dff1fe 0%, #eff8ff 42%, #f7fbff 100%);
+      background-attachment: fixed;
+      color: #0c4a6e;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       margin: 0;
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .card-shadow {
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 16px rgba(15, 23, 42, 0.03);
+      box-shadow: 0 2px 6px rgba(14, 165, 233, 0.06), 0 8px 24px rgba(14, 165, 233, 0.06);
     }
     .bar-group:hover rect { opacity: 0.92; }
     .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
-    .scroll-thin::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
-    .scroll-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    .scroll-thin::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .scroll-thin::-webkit-scrollbar-track { background: #e0f2fe; border-radius: 9999px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #7dd3fc; border-radius: 9999px; }
+    .scroll-thin::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 antialiased min-h-screen">
-  <!-- Colorful top ribbon -->
-  <div class="h-1.5 w-full" style="background: linear-gradient(90deg, #fb7185 0%, #fbbf24 35%, #34d399 68%, #38bdf8 100%);"></div>
+<body class="text-sky-950 antialiased min-h-screen">
+  <!-- Sky blue top ribbon -->
+  <div class="h-1.5 w-full" style="background: linear-gradient(90deg, #38bdf8 0%, #0ea5e9 38%, #60a5fa 72%, #7dd3fc 100%);"></div>
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
     <!-- Header -->
-    <header class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 card-shadow">
+    <header class="bg-white/95 backdrop-blur-sm border border-sky-200/80 rounded-2xl p-5 sm:p-6 card-shadow">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="space-y-1.5">
           <div class="flex items-center gap-3">
-            <img src="icon-192.png" alt="Aurora icon" class="w-11 h-11 rounded-xl border border-slate-200/80 shadow-sm object-cover shrink-0" />
+            <img src="icon-192.png" alt="Aurora icon" class="w-11 h-11 rounded-xl border border-sky-200 shadow-sm object-cover shrink-0" />
             <div>
-              <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+              <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-sky-950">
                 My Aurora Expense Summary
               </h1>
-              <p class="text-xs font-medium text-slate-500">Developed by Maverick</p>
+              <p class="text-xs font-medium text-sky-700/80">Developed by Maverick</p>
             </div>
           </div>
-          <p class="text-sm text-slate-500">
-            Source: <span class="font-medium text-slate-700">Aurora_Medical_Expenses_Summary</span> · <span id="header-range">Apr 2025 – Dec 2026</span> · <span id="header-counts">44 Medical Records · 37 Cashbacks · 3 Savings</span>
+          <p class="text-sm text-sky-800/75">
+            Source: <span class="font-medium text-sky-950">Aurora_Medical_Expenses_Summary</span> · <span id="header-range">Apr 2025 – Dec 2026</span> · <span id="header-counts">44 Medical Records · 37 Cashbacks · 3 Savings</span>
           </p>
         </div>
 
         <div class="flex flex-col items-start lg:items-end gap-2">
           <div class="flex flex-wrap items-center justify-end gap-2">
             <!-- Year pills -->
-            <div id="year-filters" class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70">
-              <button data-year="all" class="year-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm">All Years</button>
-              <button data-year="2025" class="year-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">2025</button>
-              <button data-year="2026" class="year-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">2026</button>
+            <div id="year-filters" class="inline-flex items-center bg-sky-100/75 p-1 rounded-xl border border-sky-200/80">
+              <button data-year="all" class="year-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-sky-950 shadow-sm">All Years</button>
+              <button data-year="2025" class="year-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-sky-700 hover:text-sky-950">2025</button>
+              <button data-year="2026" class="year-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-sky-700 hover:text-sky-950">2026</button>
             </div>
 
             <button id="reset-btn" class="hidden px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors">
               Reset Filters
             </button>
 
-            <button id="refresh-btn" title="Refresh records from Google Sheets" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition-colors shadow-sm">
+            <button id="refresh-btn" title="Refresh records from Google Sheets" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-500 text-white border border-sky-500 hover:bg-sky-600 transition-colors shadow-sm">
               <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
               <span id="refresh-label">Refresh</span>
             </button>
           </div>
-          <span id="sync-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-50 text-sky-700 border border-sky-200 tabular-nums">
+          <span id="sync-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-50 text-sky-800 border border-sky-200 tabular-nums">
             <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
             <span id="sync-status-text">Synced with Google Sheets, Last synced 18/12/2026, 13:47:29</span>
           </span>
@@ -100,8 +101,8 @@
       </div>
 
       <!-- Facility Filter Pills -->
-      <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-2">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Facility:</span>
+      <div class="mt-4 pt-4 border-t border-sky-100 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-sky-600/80 mr-1">Facility:</span>
         <div id="facility-filters" class="flex flex-wrap gap-2"></div>
       </div>
     </header>
@@ -109,13 +110,13 @@
     <!-- KPI Cards -->
     <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
       <!-- Gross Medical -->
-      <div class="bg-white border border-slate-200/80 rounded-2xl p-5 card-shadow relative overflow-hidden">
+      <div class="bg-white/95 backdrop-blur-sm border border-sky-200/80 rounded-2xl p-5 card-shadow relative overflow-hidden">
         <div class="absolute top-0 left-0 right-0 h-1 bg-rose-400"></div>
         <div class="flex items-start justify-between gap-3">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Medical Expenses</p>
-            <p id="kpi-gross" class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">748,875.10</p>
-            <p id="kpi-gross-sub" class="mt-1 text-xs text-slate-500 tabular-nums">44 visits · Avg 17,019.89 / visit</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-sky-700/80">Total Medical Expenses</p>
+            <p id="kpi-gross" class="mt-2 text-2xl font-bold text-sky-950 tabular-nums">748,875.10</p>
+            <p id="kpi-gross-sub" class="mt-1 text-xs text-sky-700/75 tabular-nums">44 visits · Avg 17,019.89 / visit</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500 shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -126,15 +127,15 @@
       </div>
 
       <!-- Grand Total (Net) -->
-      <div class="bg-white border border-slate-200/80 rounded-2xl p-5 card-shadow relative overflow-hidden">
+      <div class="bg-white/95 backdrop-blur-sm border border-sky-200/80 rounded-2xl p-5 card-shadow relative overflow-hidden">
         <div class="absolute top-0 left-0 right-0 h-1 bg-sky-400"></div>
         <div class="flex items-start justify-between gap-3">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Grand Total (Net of Cashback)</p>
-            <p id="kpi-net" class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">732,155.10</p>
-            <p id="kpi-net-sub" class="mt-1 text-xs text-slate-500 tabular-nums">Total_Amount − Total_Cashback</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-sky-700/80">Grand Total (Net of Cashback)</p>
+            <p id="kpi-net" class="mt-2 text-2xl font-bold text-sky-950 tabular-nums">732,155.10</p>
+            <p id="kpi-net-sub" class="mt-1 text-xs text-sky-700/75 tabular-nums">Total_Amount − Total_Cashback</p>
           </div>
-          <div class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center text-sky-500 shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-500 shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
             </svg>
@@ -143,13 +144,13 @@
       </div>
 
       <!-- Total Cashback -->
-      <div class="bg-white border border-slate-200/80 rounded-2xl p-5 card-shadow relative overflow-hidden">
+      <div class="bg-white/95 backdrop-blur-sm border border-sky-200/80 rounded-2xl p-5 card-shadow relative overflow-hidden">
         <div class="absolute top-0 left-0 right-0 h-1 bg-emerald-400"></div>
         <div class="flex items-start justify-between gap-3">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Cashback</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-sky-700/80">Total Cashback</p>
             <p id="kpi-cashback" class="mt-2 text-2xl font-bold text-emerald-700 tabular-nums">16,720.00</p>
-            <p id="kpi-cashback-sub" class="mt-1 text-xs text-slate-500 tabular-nums">37 entries · 2.23% of total</p>
+            <p id="kpi-cashback-sub" class="mt-1 text-xs text-sky-700/75 tabular-nums">37 entries · 2.23% of total</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-500 shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -160,13 +161,13 @@
       </div>
 
       <!-- Total Saving -->
-      <div class="bg-white border border-slate-200/80 rounded-2xl p-5 card-shadow relative overflow-hidden">
+      <div class="bg-white/95 backdrop-blur-sm border border-sky-200/80 rounded-2xl p-5 card-shadow relative overflow-hidden">
         <div class="absolute top-0 left-0 right-0 h-1 bg-amber-400"></div>
         <div class="flex items-start justify-between gap-3">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Saving</p>
+            <p class="text-xs font-semibold uppercase tracking-wider text-sky-700/80">Total Saving</p>
             <p id="kpi-saving" class="mt-2 text-2xl font-bold text-amber-700 tabular-nums">16,000.00</p>
-            <p id="kpi-saving-sub" class="mt-1 text-xs text-slate-500 tabular-nums">3 deposits (13,000 · 2,000 · 1,000)</p>
+            <p id="kpi-saving-sub" class="mt-1 text-xs text-sky-700/75 tabular-nums">3 deposits (13,000 · 2,000 · 1,000)</p>
           </div>
           <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-500 shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -180,37 +181,37 @@
     <!-- Charts Row -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <!-- Monthly / Cumulative Chart -->
-      <div class="lg:col-span-2 bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 card-shadow flex flex-col">
+      <div class="lg:col-span-2 bg-white/95 backdrop-blur-sm border border-sky-200/80 rounded-2xl p-5 sm:p-6 card-shadow flex flex-col">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Medical Expenses Timeline</h2>
-            <p id="chart-subtitle" class="text-xs text-slate-500">Monthly spend stacked by facility · Click any bar to filter by month</p>
+            <h2 class="text-base font-bold text-sky-950">Medical Expenses Timeline</h2>
+            <p id="chart-subtitle" class="text-xs text-sky-700/75">Monthly spend stacked by facility · Click any bar to filter by month</p>
           </div>
-          <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70 self-start">
-            <button id="mode-monthly" class="px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all">Monthly</button>
-            <button id="mode-cumulative" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">Cumulative</button>
+          <div class="inline-flex items-center bg-sky-100/75 p-1 rounded-xl border border-sky-200/80 self-start">
+            <button id="mode-monthly" class="px-3 py-1 rounded-lg text-xs font-semibold bg-white text-sky-950 shadow-sm transition-all">Monthly</button>
+            <button id="mode-cumulative" class="px-3 py-1 rounded-lg text-xs font-semibold text-sky-700 hover:text-sky-950 transition-all">Cumulative</button>
           </div>
         </div>
 
         <div class="relative flex-1 min-h-[270px]">
           <div id="timeline-chart" class="w-full h-full"></div>
-          <div id="chart-tooltip" class="hidden pointer-events-none fixed z-50 bg-white/95 backdrop-blur border border-slate-200 rounded-xl px-3.5 py-2.5 shadow-lg text-xs text-slate-800 max-w-xs"></div>
+          <div id="chart-tooltip" class="hidden pointer-events-none fixed z-50 bg-white/95 backdrop-blur border border-sky-200 rounded-xl px-3.5 py-2.5 shadow-lg text-xs text-sky-950 max-w-xs"></div>
         </div>
 
-        <div id="chart-legend" class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div id="chart-legend" class="mt-3 pt-3 border-t border-sky-100 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex flex-wrap items-center gap-4" id="legend-items"></div>
-          <span id="active-month-pill" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-medium">
+          <span id="active-month-pill" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 border border-sky-300 font-medium">
             <span id="active-month-label"></span>
-            <button id="clear-month-btn" class="hover:text-indigo-950 font-bold" title="Clear month filter">×</button>
+            <button id="clear-month-btn" class="hover:text-sky-950 font-bold" title="Clear month filter">×</button>
           </span>
         </div>
       </div>
 
       <!-- Facility Donut Breakdown -->
-      <div class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 card-shadow flex flex-col">
+      <div class="bg-white/95 backdrop-blur-sm border border-sky-200/80 rounded-2xl p-5 sm:p-6 card-shadow flex flex-col">
         <div class="mb-4">
-          <h2 class="text-base font-bold text-slate-900">Spending by Facility</h2>
-          <p class="text-xs text-slate-500">Share of filtered medical expenses</p>
+          <h2 class="text-base font-bold text-sky-950">Spending by Facility</h2>
+          <p class="text-xs text-sky-700/75">Share of filtered medical expenses</p>
         </div>
 
         <div class="flex items-center justify-center py-2">
@@ -225,42 +226,42 @@
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <!-- Care Journey & Highlights -->
       <div class="lg:col-span-4 space-y-6">
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 card-shadow">
-          <h2 class="text-base font-bold text-slate-900">Care Journey Phases</h2>
-          <p id="phases-subtitle" class="text-xs text-slate-500 mb-4">Chronological milestones across 4 facilities</p>
+        <div class="bg-white/95 backdrop-blur-sm border border-sky-200/80 rounded-2xl p-5 sm:p-6 card-shadow">
+          <h2 class="text-base font-bold text-sky-950">Care Journey Phases</h2>
+          <p id="phases-subtitle" class="text-xs text-sky-700/75 mb-4">Chronological milestones across 4 facilities</p>
           <div id="care-phases" class="space-y-3"></div>
         </div>
 
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 card-shadow">
-          <h2 class="text-base font-bold text-slate-900">Largest Single Records</h2>
-          <p class="text-xs text-slate-500 mb-3">Top expenses in current filter</p>
+        <div class="bg-white/95 backdrop-blur-sm border border-sky-200/80 rounded-2xl p-5 sm:p-6 card-shadow">
+          <h2 class="text-base font-bold text-sky-950">Largest Single Records</h2>
+          <p class="text-xs text-sky-700/75 mb-3">Top expenses in current filter</p>
           <div id="top-expenses" class="space-y-2.5"></div>
         </div>
       </div>
 
       <!-- Tabbed Records Explorer -->
-      <div class="lg:col-span-8 bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 card-shadow flex flex-col">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
-          <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70 self-start">
-            <button data-tab="medical" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all">
+      <div class="lg:col-span-8 bg-white/95 backdrop-blur-sm border border-sky-200/80 rounded-2xl p-5 sm:p-6 card-shadow flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-sky-100">
+          <div class="inline-flex items-center bg-sky-100/75 p-1 rounded-xl border border-sky-200/80 self-start">
+            <button data-tab="medical" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-sky-950 shadow-sm transition-all">
               Medical Ledger (<span id="tab-count-medical">44</span>)
             </button>
-            <button data-tab="cashback" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+            <button data-tab="cashback" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-sky-700 hover:text-sky-950 transition-all">
               Cashback (<span id="tab-count-cashback">37</span>)
             </button>
-            <button data-tab="saving" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+            <button data-tab="saving" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold text-sky-700 hover:text-sky-950 transition-all">
               Saving (<span id="tab-count-saving">3</span>)
             </button>
           </div>
 
           <div id="medical-controls" class="flex flex-wrap items-center gap-2">
             <div class="relative">
-              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <svg class="w-3.5 h-3.5 text-sky-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
               </svg>
-              <input id="search-input" type="text" placeholder="Search place or date..." class="pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400/40 focus:border-sky-400 w-44 sm:w-52" />
+              <input id="search-input" type="text" placeholder="Search place or date..." class="pl-8 pr-3 py-1.5 text-xs bg-sky-50/70 border border-sky-200 rounded-xl text-sky-950 placeholder-sky-500/70 focus:outline-none focus:ring-2 focus:ring-sky-400/40 focus:border-sky-400 w-44 sm:w-52" />
             </div>
-            <select id="sort-select" class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400/40 text-slate-700 font-medium">
+            <select id="sort-select" class="px-3 py-1.5 text-xs bg-sky-50/70 border border-sky-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-400/40 text-sky-900 font-medium">
               <option value="date-desc">Newest First</option>
               <option value="date-asc">Oldest First</option>
               <option value="amount-desc">Highest Amount</option>
@@ -272,39 +273,39 @@
 
         <!-- Tab: Medical Ledger -->
         <div id="panel-medical" class="mt-4 flex-1 flex flex-col">
-          <div class="overflow-x-auto max-h-[460px] overflow-y-auto scroll-thin rounded-xl border border-slate-200/70">
+          <div class="overflow-x-auto max-h-[460px] overflow-y-auto scroll-thin rounded-xl border border-sky-200/80">
             <table class="w-full text-left border-collapse">
-              <thead class="bg-slate-50 sticky top-0 z-10 border-b border-slate-200">
+              <thead class="bg-sky-50/90 sticky top-0 z-10 border-b border-sky-200">
                 <tr>
-                  <th class="py-2.5 px-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">#</th>
-                  <th class="py-2.5 px-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Date</th>
-                  <th class="py-2.5 px-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Place</th>
-                  <th class="py-2.5 px-3.5 text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">Amount</th>
+                  <th class="py-2.5 px-3.5 text-xs font-semibold text-sky-800/80 uppercase tracking-wider">#</th>
+                  <th class="py-2.5 px-3.5 text-xs font-semibold text-sky-800/80 uppercase tracking-wider">Date</th>
+                  <th class="py-2.5 px-3.5 text-xs font-semibold text-sky-800/80 uppercase tracking-wider">Place</th>
+                  <th class="py-2.5 px-3.5 text-xs font-semibold text-sky-800/80 uppercase tracking-wider text-right">Amount</th>
                 </tr>
               </thead>
-              <tbody id="ledger-body" class="divide-y divide-slate-100 text-sm"></tbody>
+              <tbody id="ledger-body" class="divide-y divide-sky-100 text-sm"></tbody>
             </table>
           </div>
-          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-1">
-            <span id="ledger-summary">Showing 42 of 42 records</span>
-            <span class="font-semibold text-slate-800 tabular-nums">Filtered Subtotal: <span id="ledger-subtotal">747,035.10</span></span>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-sky-700/80 px-1">
+            <span id="ledger-summary">Showing 44 of 44 records</span>
+            <span class="font-semibold text-sky-950 tabular-nums">Filtered Subtotal: <span id="ledger-subtotal">748,875.10</span></span>
           </div>
         </div>
 
         <!-- Tab: Cashback -->
         <div id="panel-cashback" class="hidden mt-4 space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
+            <div class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200/70">
               <p class="text-xs text-emerald-700 font-medium">Total Cashback</p>
               <p id="cashback-total" class="text-lg font-bold text-emerald-900 tabular-nums mt-0.5">16,720.00</p>
             </div>
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
-              <p id="cashback-avg-label" class="text-xs text-slate-500 font-medium">Average Entry (37)</p>
-              <p id="cashback-avg" class="text-lg font-bold text-slate-900 tabular-nums mt-0.5">451.89</p>
+            <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/70">
+              <p id="cashback-avg-label" class="text-xs text-sky-700/80 font-medium">Average Entry (37)</p>
+              <p id="cashback-avg" class="text-lg font-bold text-sky-950 tabular-nums mt-0.5">451.89</p>
             </div>
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
-              <p class="text-xs text-slate-500 font-medium">Largest Single Cashback</p>
-              <p id="cashback-max" class="text-lg font-bold text-slate-900 tabular-nums mt-0.5">2,200.00</p>
+            <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/70">
+              <p class="text-xs text-sky-700/80 font-medium">Largest Single Cashback</p>
+              <p id="cashback-max" class="text-lg font-bold text-sky-950 tabular-nums mt-0.5">2,200.00</p>
             </div>
           </div>
           <div id="cashback-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-h-[380px] overflow-y-auto scroll-thin pr-1"></div>
@@ -517,7 +518,7 @@
       ].map(item => {
         const active = state.year === item.key;
         return `<button data-year="${item.key}" class="year-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-          active ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+          active ? "bg-white text-sky-950 shadow-sm" : "text-sky-700 hover:text-sky-950"
         }">${item.label}</button>`;
       }).join("");
 
@@ -533,7 +534,7 @@
     function renderFacilityPills() {
       const container = document.getElementById("facility-filters");
       const buttons = [
-        { key: "all", label: "All Facilities", dot: "bg-slate-400" },
+        { key: "all", label: "All Facilities", dot: "bg-sky-400" },
         ...FACILITIES.map(f => ({ key: f, label: f, dot: getFacilityMeta(f).dot }))
       ];
 
@@ -542,8 +543,8 @@
         return `
           <button data-facility="${b.key}" class="facility-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
             active
-              ? "bg-slate-900 text-white border-slate-900 shadow-sm"
-              : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+              ? "bg-sky-600 text-white border-sky-600 shadow-sm"
+              : "bg-sky-50/80 text-sky-900 border-sky-200 hover:bg-sky-100"
           }">
             <span class="w-2 h-2 rounded-full ${b.dot}"></span>
             ${b.label}
@@ -654,8 +655,8 @@
           const val = (maxVal / yTicks) * i;
           const y = pad.top + plotH - (plotH * i) / yTicks;
           gridSvg += `
-            <line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="${i === 0 ? "" : "3 3"}" />
-            <text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="10.5">${formatCompact(val)}</text>
+            <line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#dbeafe" stroke-dasharray="${i === 0 ? "" : "3 3"}" />
+            <text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" fill="#0369a1" font-size="10.5">${formatCompact(val)}</text>
           `;
         }
 
@@ -728,8 +729,8 @@
           const val = (maxVal / yTicks) * i;
           const y = pad.top + plotH - (plotH * i) / yTicks;
           gridSvg += `
-            <line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="${i === 0 ? "" : "3 3"}" />
-            <text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="10.5">${formatCompact(val)}</text>
+            <line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#dbeafe" stroke-dasharray="${i === 0 ? "" : "3 3"}" />
+            <text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" fill="#0369a1" font-size="10.5">${formatCompact(val)}</text>
           `;
         }
 
@@ -821,12 +822,12 @@
 
       donutEl.innerHTML = `
         <svg viewBox="0 0 192 192" class="w-48 h-48">
-          <circle cx="${cx}" cy="${cy}" r="${midR}" fill="none" stroke="#f1f5f9" stroke-width="${strokeW}" />
+          <circle cx="${cx}" cy="${cy}" r="${midR}" fill="none" stroke="#e0f2fe" stroke-width="${strokeW}" />
           ${arcs}
         </svg>
         <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-4">
-          <span class="text-xs font-medium text-slate-400">Filtered</span>
-          <span class="text-sm font-bold text-slate-900 tabular-nums">${formatNum(total)}</span>
+          <span class="text-xs font-medium text-sky-600/80">Filtered</span>
+          <span class="text-sm font-bold text-sky-950 tabular-nums">${formatNum(total)}</span>
         </div>
       `;
 
@@ -843,20 +844,20 @@
         const active = state.facility === item.place;
         return `
           <button data-facility="${item.place}" class="fac-row w-full text-left p-2.5 rounded-xl border transition-all ${
-            active ? "bg-slate-50 border-slate-300 shadow-sm" : "bg-white border-slate-100 hover:bg-slate-50"
+            active ? "bg-sky-50 border-sky-300 shadow-sm" : "bg-white border-sky-100 hover:bg-sky-50/70"
           }">
             <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="flex items-center gap-2 font-semibold text-slate-800 truncate">
+              <span class="flex items-center gap-2 font-semibold text-sky-900 truncate">
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${meta.color}"></span>
                 <span class="truncate">${item.place}</span>
               </span>
-              <span class="font-bold text-slate-900 tabular-nums shrink-0">${formatNum(item.sum)}</span>
+              <span class="font-bold text-sky-950 tabular-nums shrink-0">${formatNum(item.sum)}</span>
             </div>
             <div class="mt-1.5 flex items-center gap-2">
-              <div class="flex-1 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+              <div class="flex-1 h-1.5 rounded-full bg-sky-100 overflow-hidden">
                 <div class="h-full rounded-full" style="width:${item.pct.toFixed(1)}%; background:${meta.color}"></div>
               </div>
-              <span class="text-xs text-slate-500 tabular-nums w-24 text-right">${item.count} visits · ${item.pct.toFixed(1)}%</span>
+              <span class="text-xs text-sky-700/80 tabular-nums w-24 text-right">${item.count} visits · ${item.pct.toFixed(1)}%</span>
             </div>
           </button>
         `;
@@ -892,17 +893,17 @@
         const meta = getFacilityMeta(p.place);
         const sum = p.rows.reduce((s, r) => s + r.amount, 0);
         return `
-          <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50/80 border border-slate-200/60">
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-sky-50/70 border border-sky-200/60">
             <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0 mt-0.5" style="background:${meta.color}">
               ${idx + 1}
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
-                <p class="text-xs font-bold text-slate-900 truncate">${meta.phase}</p>
-                <span class="text-xs font-bold text-slate-900 tabular-nums">${formatNum(sum)}</span>
+                <p class="text-xs font-bold text-sky-950 truncate">${meta.phase}</p>
+                <span class="text-xs font-bold text-sky-950 tabular-nums">${formatNum(sum)}</span>
               </div>
-              <p class="text-xs text-slate-600 truncate">${p.place}</p>
-              <p class="text-xs text-slate-400 mt-0.5">${p.range} · ${p.rows.length} visits</p>
+              <p class="text-xs text-sky-800/80 truncate">${p.place}</p>
+              <p class="text-xs text-sky-600/75 mt-0.5">${p.range} · ${p.rows.length} visits</p>
             </div>
           </div>
         `;
@@ -917,13 +918,13 @@
       topEl.innerHTML = top3.map((r, i) => {
         const meta = FACILITY_META[r.place];
         return `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-100 bg-slate-50/50">
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-sky-100 bg-sky-50/60">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
-                <span class="text-xs font-bold text-slate-400">#${i + 1}</span>
-                <span class="text-xs font-semibold text-slate-800 truncate">${r.place}</span>
+                <span class="text-xs font-bold text-sky-500">#${i + 1}</span>
+                <span class="text-xs font-semibold text-sky-950 truncate">${r.place}</span>
               </div>
-              <p class="text-xs text-slate-500 mt-0.5">${r.date}</p>
+              <p class="text-xs text-sky-700/75 mt-0.5">${r.date}</p>
             </div>
             <span class="px-2.5 py-1 rounded-lg text-xs font-bold tabular-nums ${meta.badgeBg} ${meta.badgeText} border ${meta.badgeBorder}">
               ${formatNum(r.amount)}
@@ -950,16 +951,16 @@
         body.innerHTML = sorted.map(r => {
           const meta = FACILITY_META[r.place];
           return `
-            <tr class="hover:bg-slate-50/80 transition-colors">
-              <td class="py-2.5 px-3.5 text-xs text-slate-400 tabular-nums">${r.id}</td>
-              <td class="py-2.5 px-3.5 text-xs font-medium text-slate-700 tabular-nums whitespace-nowrap">${r.date}</td>
+            <tr class="hover:bg-sky-50/70 transition-colors">
+              <td class="py-2.5 px-3.5 text-xs text-sky-500 tabular-nums">${r.id}</td>
+              <td class="py-2.5 px-3.5 text-xs font-medium text-sky-900 tabular-nums whitespace-nowrap">${r.date}</td>
               <td class="py-2.5 px-3.5 text-xs">
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-medium border ${meta.badgeBg} ${meta.badgeText} ${meta.badgeBorder}">
                   <span class="w-1.5 h-1.5 rounded-full ${meta.dot}"></span>
                   ${r.place}
                 </span>
               </td>
-              <td class="py-2.5 px-3.5 text-xs font-bold text-slate-900 text-right tabular-nums whitespace-nowrap">${formatNum(r.amount)}</td>
+              <td class="py-2.5 px-3.5 text-xs font-bold text-sky-950 text-right tabular-nums whitespace-nowrap">${formatNum(r.amount)}</td>
             </tr>
           `;
         }).join("");
@@ -986,9 +987,9 @@
       cbGrid.innerHTML = CASHBACK_ENTRIES.map((val, idx) => {
         const pct = maxCb > 0 ? Math.max(8, (val / maxCb) * 100) : 0;
         return `
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+          <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-200/60">
             <div class="flex items-center justify-between text-xs mb-1.5">
-              <span class="text-slate-400 font-medium">#${idx + 1}</span>
+              <span class="text-sky-600/80 font-medium">#${idx + 1}</span>
               <span class="font-bold text-emerald-700 tabular-nums">${formatNum(val)}</span>
             </div>
             <div class="h-1.5 rounded-full bg-emerald-100 overflow-hidden">
@@ -1049,15 +1050,15 @@
 
     document.getElementById("mode-monthly").addEventListener("click", () => {
       state.chartMode = "monthly";
-      document.getElementById("mode-monthly").className = "px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all";
-      document.getElementById("mode-cumulative").className = "px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all";
+      document.getElementById("mode-monthly").className = "px-3 py-1 rounded-lg text-xs font-semibold bg-white text-sky-950 shadow-sm transition-all";
+      document.getElementById("mode-cumulative").className = "px-3 py-1 rounded-lg text-xs font-semibold text-sky-700 hover:text-sky-950 transition-all";
       renderTimelineChart();
     });
 
     document.getElementById("mode-cumulative").addEventListener("click", () => {
       state.chartMode = "cumulative";
-      document.getElementById("mode-cumulative").className = "px-3 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition-all";
-      document.getElementById("mode-monthly").className = "px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all";
+      document.getElementById("mode-cumulative").className = "px-3 py-1 rounded-lg text-xs font-semibold bg-white text-sky-950 shadow-sm transition-all";
+      document.getElementById("mode-monthly").className = "px-3 py-1 rounded-lg text-xs font-semibold text-sky-700 hover:text-sky-950 transition-all";
       renderTimelineChart();
     });
 
@@ -1077,7 +1078,7 @@
         document.querySelectorAll(".tab-btn").forEach(b => {
           const active = b.dataset.tab === state.tab;
           b.className = `tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-            active ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+            active ? "bg-white text-sky-950 shadow-sm" : "text-sky-700 hover:text-sky-950"
           }`;
         });
         ["medical", "cashback", "saving"].forEach(t => {
